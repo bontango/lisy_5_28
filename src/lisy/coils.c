@@ -343,7 +343,7 @@ lisyH_special_coil_set(int coil, int action) {
                     lisy_home_ss_special_coil_map[coil].mapped_to_coil, coil, action);
             lisy80_debug(debugbuf);
         }
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, action);
+        lisyh_coil_set("coils special_coil_set",lisy_home_ss_special_coil_map[coil].mapped_to_coil, action);
         //delay (lisy_home_ss_special_coil_map[coil].pulsetime); // milliseconds delay from wiringpi library
         //lisyh_coil_set(  lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
     }
@@ -779,19 +779,19 @@ lisy1_coil_set(int coil, int action) {
             switch (coil) {
                 case Q_TENS:
                     if (action)
-                        lisy80_debug("play sound for Q_TENS");
+                        lisy80_debug("coil for sound Q_TENS activated");
                     else
                         lisy80_debug("sound Q_TENS OFF");
                     break;
                 case Q_HUND:
                     if (action)
-                        lisy80_debug("play sound for Q_HUND");
+                        lisy80_debug("coil for sound Q_HUND activated");
                     else
                         lisy80_debug("sound Q_HUND OFF");
                     break;
                 case Q_TOUS:
                     if (action)
-                        lisy80_debug("play sound for Q_TOUS");
+                        lisy80_debug("coil for sound Q_TOUS activated");
                     else
                         lisy80_debug("sound Q_TOUS OFF");
                     break;
@@ -1102,7 +1102,7 @@ lisyh_coil_select_led_driver_line(unsigned char line) {
 
 //set solenoid on LISY_Home solenoid driver board
 void
-lisyh_coil_set(int coil, int action) {
+lisyh_coil_set(char* tag, int coil, int action) {
 
     //do we have already the right selection?
     if (lisyh_solboard_selected == 0) {
@@ -1118,7 +1118,7 @@ lisyh_coil_set(int coil, int action) {
 
     //debug?
     if (ls80dbg.bitv.coils) {
-        sprintf(debugbuf, "set LISY_home coil %d to %d", coil + 1, action);
+        sprintf(debugbuf, "%s: set LISY_home coil %d to %d",tag,  coil + 1, action);
         lisy80_debug(debugbuf);
     } //debug
 
@@ -1295,7 +1295,7 @@ lisyh_init_special_coils(void) {
     //deactivate all special solenoids with a mapping
     for (i = 0; i <= 19; i++) {
         if (lisy_home_ss_special_coil_map[i].mapped_to_coil != 0) {
-            lisyh_coil_set(lisy_home_ss_special_coil_map[i].mapped_to_coil, 0);
+            lisyh_coil_set("coils init_special_coils",lisy_home_ss_special_coil_map[i].mapped_to_coil, 0);
             delay(5); // 5 milliseconds delay from wiringpi library for PIC
         }
     }

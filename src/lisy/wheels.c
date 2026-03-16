@@ -107,7 +107,7 @@ wheels_refresh(void) {
                         credit_coil = 10;
                         wheel_pulses_credits_needed -= 1;
                     }
-                    lisyh_coil_set(lisy_home_ss_special_coil_map[credit_coil].mapped_to_coil, 1);
+                    lisyh_coil_set("wheels_refresh_credit",lisy_home_ss_special_coil_map[credit_coil].mapped_to_coil, 1);
                     pulse_time_credit = lisy_home_ss_special_coil_map[credit_coil].pulsetime;
                     delay_time_credit = lisy_home_ss_special_coil_map[credit_coil].delay;
                     wheel_credits_state = WHEEL_STATE_ON;
@@ -118,7 +118,7 @@ wheels_refresh(void) {
                 if (pulse_time_credit <= 0) //pulse time expired?
                 {
                     //yes deactivate sol and change state to DELAY
-                    lisyh_coil_set(lisy_home_ss_special_coil_map[credit_coil].mapped_to_coil, 0);
+                    lisyh_coil_set("wheels_refresh_credit",lisy_home_ss_special_coil_map[credit_coil].mapped_to_coil, 0);
                     wheel_credits_state = WHEEL_STATE_DELAY;
                 }
                 break;
@@ -157,7 +157,7 @@ wheels_refresh(void) {
                         //decrement puls couinter and change state to ON
                         wheel_pulses_needed[i][j] -= 1;
                         coil = digit2sol(i, j);
-                        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+                        lisyh_coil_set("wheels_refresh_player",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
                         pulse_time[i][j] = lisy_home_ss_special_coil_map[coil].pulsetime;
                         delay_time[i][j] = lisy_home_ss_special_coil_map[coil].delay;
                         wheel_state[i][j] = WHEEL_STATE_ON;
@@ -170,7 +170,7 @@ wheels_refresh(void) {
                     {
                         //yes deactivate sol and change state to DELAY
                         coil = digit2sol(i, j);
-                        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+                        lisyh_coil_set("wheels_refresh_player",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
                         wheel_state[i][j] = WHEEL_STATE_DELAY;
                     }
                     break;
@@ -207,8 +207,8 @@ wheels_refresh(void) {
                         //yes store pulse and delay time for this digit
                         //decrement puls couinter and change state to ON
                         chime_pulses_needed[i] -= 1;
-                        coil = j + 1; //fixed mapping
-                        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+                        coil = i + 1; //fixed mapping (1..4)
+                        lisyh_coil_set("wheels_refresh_sound",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
                         chime_pulse_time[i] = lisy_home_ss_special_coil_map[coil].pulsetime;
                         chime_delay_time[i] = lisy_home_ss_special_coil_map[coil].delay;
                         chime_state[i] = WHEEL_STATE_ON;
@@ -220,8 +220,8 @@ wheels_refresh(void) {
                     if (chime_pulse_time[i] <= 0)                  //pulse time expired?
                     {
                         //yes deactivate sol and change state to DELAY
-                        coil = j + 1; //fixed mapping
-                        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+                        coil = i + 1; //fixed mapping (1..4)
+                        lisyh_coil_set("wheels_refresh_sound",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
                         chime_state[i] = WHEEL_STATE_DELAY;
                     }
                     break;
@@ -249,9 +249,9 @@ wheels_refresh(void) {
 void
 wheel_pulse_reset(int coil) {
     if (lisy_home_ss_special_coil_map[coil].mapped_to_coil != 0) {
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+        lisyh_coil_set("wheel_pulse_reset",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
         delay(lisy_home_ss_special_coil_map[coil].pulsetime); // milliseconds delay from wiringpi library
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+        lisyh_coil_set("wheel_pulse_reset",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
         //delay (lisy_home_ss_special_coil_map[coil].delay); // milliseconds delay from wiringpi library
     }
 }
@@ -260,9 +260,9 @@ wheel_pulse_reset(int coil) {
 void
 wheel_pulse_reset_wdelay(int coil) {
     if (lisy_home_ss_special_coil_map[coil].mapped_to_coil != 0) {
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+        lisyh_coil_set("wheel_pulse_reset_wdelay",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
         delay(lisy_home_ss_special_coil_map[coil].pulsetime); // milliseconds delay from wiringpi library
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+        lisyh_coil_set("wheel_pulse_reset_wdelay",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
         delay(lisy_home_ss_special_coil_map[coil].delay); // milliseconds delay from wiringpi library
     }
 }
@@ -275,9 +275,9 @@ wheel_pulse_reset_wdelay(int coil) {
 void
 wheel_pulse(int coil) {
     if (lisy_home_ss_special_coil_map[coil].mapped_to_coil != 0) {
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+        lisyh_coil_set("wheel_pulse",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
         delay(lisy_home_ss_special_coil_map[coil].pulsetime); // milliseconds delay from wiringpi library
-        lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+        lisyh_coil_set("wheel_pulse",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
         delay(lisy_home_ss_special_coil_map[coil].delay); // milliseconds delay from wiringpi library
     }
 }
@@ -389,7 +389,7 @@ wheel_score_reset(void) {
                 if (wheel_is_zero[i][j] == 0) {
                     //change state to ON
                     coil = digit2sol(i, j);
-                    lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+                    lisyh_coil_set("wheel_score_reset",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
                 }
             } //j
         }     // i
@@ -406,7 +406,7 @@ wheel_score_reset(void) {
                 if (wheel_is_zero[i][j] == 0) {
                     //change state to OFF
                     coil = digit2sol(i, j);
-                    lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+                    lisyh_coil_set("wheel_score_reset",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
                 }
             } //j
         }     // i
@@ -646,7 +646,7 @@ wheel_hstd_set(int w_pulses_needed[][5]) {
                             //decrement puls couinter and change state to ON
                             w_pulses_needed[i][j] -= 1;
                             coil = digit2sol(i, j);
-                            lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
+                            lisyh_coil_set("wheel_hstd_set",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 1);
                             pulse_time[i][j] = lisy_home_ss_special_coil_map[coil].pulsetime;
                             delay_time[i][j] = lisy_home_ss_special_coil_map[coil].delay;
                             wheel_state[i][j] = WHEEL_STATE_ON;
@@ -659,7 +659,7 @@ wheel_hstd_set(int w_pulses_needed[][5]) {
                         {
                             //yes deactivate sol and change state to DELAY
                             coil = digit2sol(i, j);
-                            lisyh_coil_set(lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
+                            lisyh_coil_set("wheel_hstd_set",lisy_home_ss_special_coil_map[coil].mapped_to_coil, 0);
                             wheel_state[i][j] = WHEEL_STATE_DELAY;
                         }
                         break;

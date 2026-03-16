@@ -44,6 +44,15 @@ extern lisy35_cmos_data_t* lisy_by35_CMOS;
 
 #define LISYH_SOUND_PATH "/boot/lisy/lisyH/sounds/"
 
+
+//vars for event handler actions
+unsigned char lisy_home_ss_lamp_1canplay_status = 0;
+unsigned char lisy_home_ss_lamp_2canplay_status = 0;
+unsigned char lisy_home_ss_digit_ballinplay_status = 80;
+unsigned char lisy_home_ss_switch_outhole_status = 0;
+unsigned char lisy35_flipper_disable_status = 1;   //default flipper disbaled ( in game == 4 ! )
+unsigned char lisy35_mom_solenoid_status_safe = 1; //default mom solenoid status (safe)
+
 //init
 int
 lisy_home_init_event(void) {
@@ -208,17 +217,30 @@ lisy_home_ss_lamp_set(int lamp, int action) {
 
     //debug?
     if (ls80dbg.bitv.lamps) {
-        sprintf(debugbuf, "lisy_home_ss_lamp_set: lamp:%d action:%d\n", lamp, action);
+        sprintf(debugbuf, "lisy_home_ss_lamp_set: lamp:%d action:%d", lamp, action);
         lisy80_debug(debugbuf);
     } //debug
 
     //we may set other actions because of lamp status
     lisy_home_ss_event_handler(LISY_HOME_SS_EVENT_LAMP, lamp, action, 0);
 
+	// bug in Bally Supersonic firmware attract mode
+	// we need to change
+	// 1000 Left Lane (L07) <-> 2000 Left Lane (L34) und
+	// 1 Star (L06) <-> 2 Star (L19)
+	if (lisy35_flipper_disable_status != 0) {
+		switch (lamp) {
+			case 6: lamp = 19; ;break;
+			case 7: lamp = 34; break;
+			case 19: lamp = 6; break;
+			case 34: lamp = 7; break;
+			}
+	}
+
     //how many mappings?
     for (i = 0; i < lisy_home_ss_lamp_map[lamp].no_of_maps; i++) {
         if (lisy_home_ss_lamp_map[lamp].mapped_to_line[i] == 7) //coil mapping
-            lisyh_coil_set(lisy_home_ss_lamp_map[lamp].mapped_to_led[i], action);
+            lisyh_coil_set("lisy_home_ss_lamp_set",lisy_home_ss_lamp_map[lamp].mapped_to_led[i], action);
         else if (lisy_home_ss_lamp_map[lamp].mapped_to_line[i] <= 6) //LED mapping
             lisyh_led_set(lisy_home_ss_lamp_map[lamp].mapped_to_led[i], lisy_home_ss_lamp_map[lamp].mapped_to_line[i],
                           action);
@@ -241,7 +263,7 @@ lisy_home_ss_special_lamp_set(int lamp, int action) {
     //how many mappings?
     for (i = 0; i < lisy_home_ss_special_lamp_map[lamp].no_of_maps; i++) {
         if (lisy_home_ss_special_lamp_map[lamp].mapped_to_line[i] == 7) //coil mapping
-            lisyh_coil_set(lisy_home_ss_special_lamp_map[lamp].mapped_to_led[i], action);
+            lisyh_coil_set("lisy_home_ss_special_lamp_set",lisy_home_ss_special_lamp_map[lamp].mapped_to_led[i], action);
         if (lisy_home_ss_special_lamp_map[lamp].mapped_to_line[i] <= 6) //LED mapping
             lisyh_led_set(lisy_home_ss_special_lamp_map[lamp].mapped_to_led[i],
                           lisy_home_ss_special_lamp_map[lamp].mapped_to_line[i], action);
@@ -262,7 +284,7 @@ lisy_home_ss_mom_coil_set(unsigned char value) {
 
     for (i = 0; i <= 14; i++) {
         if (old_coil_active[i] != current_coil_active[i]) {
-            lisyh_coil_set(lisy_home_ss_coil_map[i + 1].mapped_to_coil, current_coil_active[i]);
+            lisyh_coil_set("lisy_home_ss_mom_coil_set",lisy_home_ss_coil_map[i + 1].mapped_to_coil, current_coil_active[i]);
             old_coil_active[i] = current_coil_active[i];
         }
     }
@@ -273,13 +295,13 @@ lisy_home_ss_mom_coil_set(unsigned char value) {
 void
 lisy_home_ss_cont_coil_set(unsigned char cont_data) {
     //PB4 cont.2
-    lisyh_coil_set(lisy_home_ss_coil_map[17].mapped_to_coil, !CHECK_BIT(cont_data, 0));
+    lisyh_coil_set("lisy_home_ss_cont_coil_set",lisy_home_ss_coil_map[17].mapped_to_coil, !CHECK_BIT(cont_data, 0));
     //PB5 cont.4 (coin lockout)
-    lisyh_coil_set(lisy_home_ss_coil_map[19].mapped_to_coil, !CHECK_BIT(cont_data, 1));
+    lisyh_coil_set("lisy_home_ss_cont_coil_set",lisy_home_ss_coil_map[19].mapped_to_coil, !CHECK_BIT(cont_data, 1));
     //PB6 cont.1 (flipper enable)
-    lisyh_coil_set(lisy_home_ss_coil_map[16].mapped_to_coil, !CHECK_BIT(cont_data, 2));
+    lisyh_coil_set("lisy_home_ss_cont_coil_set",lisy_home_ss_coil_map[16].mapped_to_coil, !CHECK_BIT(cont_data, 2));
     //PB7 cont.3
-    lisyh_coil_set(lisy_home_ss_coil_map[18].mapped_to_coil, !CHECK_BIT(cont_data, 3));
+    lisyh_coil_set("lisy_home_ss_cont_coil_set",lisy_home_ss_coil_map[18].mapped_to_coil, !CHECK_BIT(cont_data, 3));
 }
 
 //send LED colorcodes  mappings to led driver
@@ -295,14 +317,6 @@ lisy_home_ss_send_led_colors(void) {
         }
     }
 }
-
-//vars for event handler actions
-unsigned char lisy_home_ss_lamp_1canplay_status = 0;
-unsigned char lisy_home_ss_lamp_2canplay_status = 0;
-unsigned char lisy_home_ss_digit_ballinplay_status = 80;
-unsigned char lisy_home_ss_switch_outhole_status = 0;
-unsigned char lisy35_flipper_disable_status = 1;   //default flipper disbaled
-unsigned char lisy35_mom_solenoid_status_safe = 1; //default mom solenoid status (safe)
 
 void
 lisy_home_ss_cont_sol_event(unsigned char cont_data) {
@@ -329,13 +343,13 @@ lisy_home_ss_sound_event(unsigned char sound) {
     //play org sounds mapped to lisy_home coils
     if (lisy_home_starship_sound == LISY_HOME_SS_SOUND_ORG) {
         //RTH todo:check
-        lisyh_coil_set(lisy_home_ss_sound_map[0].mapped_to_coil, 1);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[0].mapped_to_coil, 1);
 
-        lisyh_coil_set(lisy_home_ss_sound_map[1].mapped_to_coil, sound && 1);
-        lisyh_coil_set(lisy_home_ss_sound_map[2].mapped_to_coil, sound && 2);
-        lisyh_coil_set(lisy_home_ss_sound_map[3].mapped_to_coil, sound && 4);
-        lisyh_coil_set(lisy_home_ss_sound_map[4].mapped_to_coil, sound && 8);
-        lisyh_coil_set(lisy_home_ss_sound_map[5].mapped_to_coil, sound && 16);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[1].mapped_to_coil, sound && 1);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[2].mapped_to_coil, sound && 2);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[3].mapped_to_coil, sound && 4);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[4].mapped_to_coil, sound && 8);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[5].mapped_to_coil, sound && 16);
     }
 }
 

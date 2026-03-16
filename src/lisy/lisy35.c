@@ -4,6 +4,8 @@
  LISY35.c
  June 2017
  bontango
+
+ 5.28-96 corrected freeplay
 */
 
 #include "lisy35.h"
@@ -671,6 +673,7 @@ lisy35_switch_update(void) {
     int ret;
     unsigned char strobe, returnval, action;
     static int simulate_coin_flag = 0;
+    static int simulated_coin_done = 0;
 
     //read values from pic
     //check if there is an update first
@@ -685,6 +688,20 @@ lisy35_switch_update(void) {
             --ret;
         }
     }
+
+    //lisy freeplay with simulat coin?
+    if(( simulate_coin_flag ) & (ret == 80)){
+	if ( simulated_coin_done ) {
+            if (core_gameData->gen & (GEN_STMPU200 | GEN_STMPU100)) ret=0; else ret=9;
+	    action=0; //left coin chute
+	    simulate_coin_flag = 0;
+	    simulated_coin_done = 0;
+	} else {
+            if (core_gameData->gen & (GEN_STMPU200 | GEN_STMPU100)) ret=0; else ret=9;
+	    action=1; //left coin chute
+	    simulated_coin_done = 1;
+	}
+     }
 
     //running on Starship? switchnumber has to be increased
     if ((lisy_hardware_revision == 200) & (ret != 80))
@@ -770,6 +787,8 @@ lisy35_switch_update(void) {
             //def lisy_timer( unsigned int duration, int command, int index)
             if (lisy_timer(2000, 0, 1)) {
                 simulate_coin_flag = 1;
+                if (ls80dbg.bitv.basic)
+                    lisy80_debug("Bally coin simulated due to push&hold REPLAY Switch");
                 lisy_timer(0, 1, 1);
             }
         } else // bit is zero, reset timer index 0
@@ -778,24 +797,31 @@ lisy35_switch_update(void) {
         }
 
         //do we need to simalte coin insert?
+/*
         if (simulate_coin_flag) {
             //simulate coin insert for 50 millisecs via timer 2
             // chute#1 is switch10; strobe 1 ret 2, so matrix is 2,2 to set
             // chute#1 Stern is switch1; strobe 0 ret 0, so matrix is 1,0 to set
             //def lisy_timer( unsigned int duration, int command, int index)
-            if (core_gameData->gen & (GEN_STMPU200 | GEN_STMPU100))
+            if (core_gameData->gen & (GEN_STMPU200 | GEN_STMPU100)) {
                 SET_BIT(swMatrixLISY35[1], 0);
-            else
-                SET_BIT(swMatrixLISY35[2], 2);
+                if (ls80dbg.bitv.basic)
+                      lisy80_debug("Stern coin simulated (ON)  due to push&hold REPLAY Switch");
+		} else {
+                SET_BIT(swMatrixLISY35[2], 1);
+                if (ls80dbg.bitv.basic)
+                      lisy80_debug("Bally coin simulated (ON)  due to push&hold REPLAY Switch");
+	        }
+
             if (lisy_timer(50, 0, 2)) {
                 if (core_gameData->gen & (GEN_STMPU200 | GEN_STMPU100)) {
-                    CLEAR_BIT(swMatrixLISY35[2], 2);
+                    CLEAR_BIT(swMatrixLISY35[1], 0);
                     if (ls80dbg.bitv.basic)
-                        lisy80_debug("Stern coin simulated due to push&hold REPLAY Switch");
+                        lisy80_debug("Stern coin simulated (OFF) due to push&hold REPLAY Switch");
                 } else {
-                    CLEAR_BIT(swMatrixLISY35[2], 2);
+                    CLEAR_BIT(swMatrixLISY35[2], 1);
                     if (ls80dbg.bitv.basic)
-                        lisy80_debug("Bally coin simulated due to push&hold REPLAY Switch");
+                        lisy80_debug("Bally coin simulated (OFF)  due to push&hold REPLAY Switch");
                 }
                 simulate_coin_flag = 0;
             }
@@ -803,6 +829,7 @@ lisy35_switch_update(void) {
         {
             lisy_timer(0, 1, 2);
         }
+*/
     } //freeplay option set
   
     return;

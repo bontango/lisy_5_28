@@ -192,7 +192,7 @@ lisy1_sound_stream_init(void) {
         } else {
             ret = 0;
             if (ls80dbg.bitv.sound) {
-                sprintf(debugbuf, "preload file:%s", lisy1_wav_file_name[i - 1]);
+                sprintf(debugbuf, "preload file:%s as sound# %d", lisy1_wav_file_name[i - 1], i);
                 lisy80_debug(debugbuf);
             }
         }

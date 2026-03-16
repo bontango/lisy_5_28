@@ -43,7 +43,7 @@ void lisyh_coil_select_led_driver_line(unsigned char line);
 void lisyh_coil_select_lamp_driver(void);
 void lisy35_coil_set_sound_raw(unsigned char value);
 
-void lisyh_coil_set(int coil, int action);
+void lisyh_coil_set(char* tag, int coil, int action);
 void lisyh_led_set(int led, int line, int action);
 void lisyh_led_set_GI_color(int* color);
 void lisyh_led_set_line_GI_color(unsigned char line, unsigned char red, unsigned char green, unsigned char blue);

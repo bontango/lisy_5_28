@@ -65,6 +65,11 @@ unsigned char lisy1_has_own_sounds = 0; //play own sounds rather then usinig pin
 
 //local var for game status
 unsigned char lisy1_game_not_running = 0;
+//RTH
+unsigned char lisy1_game_active = 0;
+unsigned char lisy1_game_requested_state = 0;
+unsigned char lisy1_game_new_request = 0;
+
 unsigned char lisy1_game_has_attract = 0;
 unsigned char lisy_attract_mode_activ = 0;
 
@@ -436,7 +441,7 @@ struct core_dispLayout {
   give back the value of the pinmame Matrix byte 
   swMatrix[0] is pinmame internal (sound?)
   swMatrix[1..6] is system1, where 6 is not used?!
-  swMatrix[7] is  'special switches' bit7:SLAM; bit6:Outhole; bit5:Reset
+  swMatrix[7] is  'special switches' bit7:SLAM(SW#76); bit6:Outhole(SW#66); bit5:Reset
   Note: SLAM is reverse, which means closed with bit cleared (because of handling in gts1.c)
 */
 unsigned char
@@ -569,6 +574,7 @@ lisy1_switch_handler(int sys1strobe) {
     return (swMatrixLISY1[sys1strobe - 1]);
 }
 
+
 //solenoid handler
 //solenoids 0..8, this also includes sound
 void
@@ -597,13 +603,16 @@ lisy1_solenoid_handler(int ioport, int enable) {
 		if ( lisy1_game_not_running == 1)
                 	lisy1_play_wav(1);
 		else
-                	lisy1_play_wav(6);
+                	lisy1_play_wav(6); //coin sound
 		}
             break;
         case 3:
             lisy1_coil_set(Q_HUND, !enable);
             if ((lisy1_has_own_sounds) && (enable == 0))
-                lisy1_play_wav(2);
+		{
+		if ( lisy1_game_not_running == 1)
+                	lisy1_play_wav(2);
+		}
             break;
         case 4:
             lisy1_coil_set(Q_TOUS, !enable);
@@ -612,7 +621,7 @@ lisy1_solenoid_handler(int ioport, int enable) {
 		if ( lisy1_game_not_running == 1)
                 	lisy1_play_wav(3);
 		else
-                	lisy1_play_wav(7);
+                	lisy1_play_wav(7); //coin sound
 		}
             break;
         case 5:
@@ -684,13 +693,27 @@ lisy1_lamp_handler(int data, int isld) {
                 //Q1==Game Over; Q2==Tilt; Q3==HGTD; Q4==Shoot Again fix for all system1
                 switch (i + 1 + offset) //This is the transistor number
                 {
-                    case 1:
+                    case 1: //Q-Relay
+        		if (ls80dbg.bitv.basic) {
+            			sprintf(debugbuf, "Q1 changed: %d)", new_lamp[i]);
+            			lisy80_debug(debugbuf);
+        		}
+			//handle game Over Relay to identify if we have a 'running' game
+			//SYS1 do activate/deactivate Game Over Relay for a few milliseconds each
+			//time a game starts and in between 'balls'
+			//we start a timer ( timer 5) when Q1 changes setting var lisy1_game_requested_state
+			//and assume that requested state is valid when same status exists after timer expired
+			//check is done in lisy1TickleWatchdog routine
+			lisy1_game_requested_state = new_lamp[0];
+			lisy1_game_new_request = 1;
+			lisy_timer( 0, 1, 5); //reset timer 5
+			lisy_timer( 100, 0, 5); //start timer 5 with 100ms
+
                         if (Q1_first_time) {
                             Q1_first_time = 0;
                             break;
                         }
-                        if (new_lamp[i] && lisy1_has_own_sounds)
-                            lisy1_play_wav(4); //Tilt Sound
+
                         //do a nvram write each time the game over relay ( lamp[0]) is going to change (Game Over or Game start)
                         lisy1_nvram_delayed_write = NVRAM_DELAY;
                         //remember status
@@ -716,7 +739,7 @@ lisy1_lamp_handler(int data, int isld) {
                         if (lisy1_has_own_sounds)
 			  {
                           if (new_lamp[i] == 1) 
-                            lisy1_play_wav(5); //Game over Sound will be played when level goes to high again
+                            lisy1_play_wav(5); //Tilt Sound will be played when level goes to high again
 			  }
                         break;
                 }
@@ -730,6 +753,7 @@ lisy1_lamp_handler(int data, int isld) {
 //we do some usefull stuff in here
 void
 lisy1TickleWatchdog(void) {
+static int lisy1_game_activ_oldstatus = 0;
 
     //do we need to do a delayed nvram write?
     if (lisy1_nvram_delayed_write) {
@@ -746,6 +770,27 @@ lisy1TickleWatchdog(void) {
     {
         lisy_timer(0, 1, 3);
     }
+
+    //handle game running status
+    if ( lisy1_game_new_request) {
+       if ( lisy_timer( 100, 0, 5) == 1) { // timer expired
+		lisy1_game_new_request = 0;
+		if ( lisy1_game_requested_state == lisy1_lamp[0] ) { //request valid
+	    		if (  lisy1_game_activ_oldstatus != lisy1_game_requested_state) { //different from old status
+		 		lisy1_game_active = lisy1_game_requested_state;
+				if (( lisy1_game_requested_state == 0) & ( lisy1_has_own_sounds) )  {
+					lisy1_play_wav(4); //game over Sound
+				}
+				lisy1_game_activ_oldstatus = lisy1_game_requested_state;
+        			if (ls80dbg.bitv.basic) {
+            				sprintf(debugbuf, "***** new GAME STATE: %d",lisy1_game_requested_state);
+            				lisy80_debug(debugbuf);
+				}
+			}
+		 } //valid  
+	} //timer exp
+    } //new req
+
 }
 
 /*
