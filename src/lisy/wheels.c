@@ -190,8 +190,8 @@ wheels_refresh(void) {
 
     //chimes active?
     if (lisy_home_starship_sound == LISY_HOME_SS_SOUND_CHIMES) {
-        //check all 4 chimes
-        for (i = 0; i <= 3; i++) {
+        //check all 5 chimes (chime_pulses_needed[5], index 0..4)
+        for (i = 0; i <= 4; i++) { //M-16: was <= 3, index 4 was never processed
 
             //state of current digit
             switch (chime_state[i]) {
@@ -510,6 +510,7 @@ wheels_show_int(int display, int digit, unsigned char dat, unsigned char attract
         return;
     if (digit > 6)
         return;
+    if (digit < 2) return; //H-13: prevent negative index after two decrements
 
     //flipper enabled or atract mode(hstd)?
     if ((lisy35_flipper_disable_status == 0) | (attract_mode == 1)) {

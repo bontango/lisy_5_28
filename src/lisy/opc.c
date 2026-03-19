@@ -95,7 +95,7 @@ opc_connect(opc_sink sink, uint32_t timeout_ms) {
     opc_sink_info* info = &opc_sinks[sink];
     fd_set writefds;
     int opt_errno;
-    socklen_t len;
+    socklen_t len = sizeof(opt_errno); //H-29: must be initialized before getsockopt
 
     if (sink < 0 || sink >= opc_next_sink) {
         fprintf(stderr, "OPC: Sink %d does not exist\n", sink);

@@ -120,6 +120,8 @@ monitor_switches(void) {
             action = mydata.bitv.ONOFF = action;
             lisy80_debug_switches(mydata.byte);
 
+            if (returnval >= 8) continue; //K-12: swMatrix[9] has indices 0..8, skip OOB
+
             //set the bit in the Matrix var according to action
             // action 0 means set the bit
             // any other means delete the bit
@@ -127,10 +129,11 @@ monitor_switches(void) {
                 swMatrix[returnval + 1] |= (1 << strobe);
             else //delete bit
                 swMatrix[returnval + 1] &= ~(1 << strobe);
-        }
 
-        if (((action == 1) && (ret == 7)) || ((action == 1) && (ret == 0)))
-            break;
+            //M-17: only check break condition when ret is valid (action not stale)
+            if (((action == 1) && (ret == 7)) || ((action == 1) && (ret == 0)))
+                break;
+        }
 
     } while (1);
 }
@@ -147,9 +150,9 @@ lisy35_switchmatrix_read(void) {
 
     ret = lisy35_switch_reader(&action);
 
-    if (ret < 80) {
+    if (ret < 64) {
         //ret is switchnumber: NOTE: Bally  8*6==48 switches in maximum, counting 01..48
-        //starship is using all 64 switches
+        //starship is using all 64 switches ( limit was 80, now 64 to prevent overflow)
         //Switches_LISY35[ret] = action;
 
         //calculate strobe & return
@@ -182,9 +185,9 @@ lisy35_switchmatrix_update(int mydelay) {
                         // for giving PIC some time to send switchcodes
         ret = lisy35_switch_reader(&action);
 
-        if (ret < 80) {
+        if (ret < 64) {
             //ret is switchnumber: NOTE: Bally  8*6==48 switches in maximum, counting 01..48
-            //starship is using all 64 switches
+            //starship is using all 64 switches (limit was 80, now 64 to prevent overflow)
             //Switches_LISY35[ret] = action;
 
             //calculate strobe & return

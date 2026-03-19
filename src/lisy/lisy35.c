@@ -117,10 +117,10 @@ lisy35_ss_init(void) {
         //try to read welcome message from file
         if (lisy_file_get_welcome_msg(message) >= 0) {
             if (ls80dbg.bitv.basic) {
-                sprintf(debugbuf, "Info: welcome Message is: %s", message);
+                snprintf(debugbuf, sizeof(debugbuf), "Info: welcome Message is: %s", message); //H-01
                 lisy80_debug(debugbuf);
             }
-            sprintf(debugbuf, "/bin/echo \"%s\" | /usr/bin/festival --tts", message);
+            snprintf(debugbuf, sizeof(debugbuf), "/bin/echo \"%s\" | /usr/bin/festival --tts", message); //H-01
             system(debugbuf);
         }
     }
@@ -256,10 +256,10 @@ lisy35_init(void) {
         //try to read welcome message from file
         if (lisy_file_get_welcome_msg(message) >= 0) {
             if (ls80dbg.bitv.basic) {
-                sprintf(debugbuf, "Info: welcome Message is: %s", message);
+                snprintf(debugbuf, sizeof(debugbuf), "Info: welcome Message is: %s", message); //H-01
                 lisy80_debug(debugbuf);
             }
-            sprintf(debugbuf, "/bin/echo \"%s\" | /usr/bin/festival --tts", message);
+            snprintf(debugbuf, sizeof(debugbuf), "/bin/echo \"%s\" | /usr/bin/festival --tts", message); //H-01
             system(debugbuf);
         }
     }
@@ -721,7 +721,7 @@ lisy35_switch_update(void) {
 
     //NOTE: system has has 6*8==40 switches in maximum, counting 1...48; ...
     //we use 'internal strobe 6' to handle special switches in the same way ( TEST=49,S33=50 )
-    if (ret < 80) //ret is switchnumber
+    if (ret < 64) //ret is switchnumber, (limit was 80, now 64 to prevent overflow)
     {
 
         //calculate strobe & return
@@ -882,6 +882,8 @@ lisy35_lamp_handler(int blanking, int board, int input, int inhibit) {
         if (board
             == 0) //main board is a AS-2518-23 60 lamps or a AS-2518-147 Lamp Solenoid Combo Goldball and Grandslam
         {
+            if (input >= 15) return; //H-10: input+45 would exceed lamp[60]
+
             if (lisy35_game.aux_lamp_variant == AS_2518_147_LAMP_COMBO) {
                 //we use 'upper half' of main board, as Combo Board uses 30 lamps with PB2 & PB3 decoded
                 //is it U3 ?
@@ -932,6 +934,7 @@ lisy35_lamp_handler(int blanking, int board, int input, int inhibit) {
                 case AS_2518_147_LAMP_COMBO:
                     //sanity check
                     if (ls80dbg.bitv.basic) {
+                        index = -1; //H-24: initialize before conditional assignments
                         //is it U3 ?
                         if (inhibit & 0x04) {
                             index = input + 30;

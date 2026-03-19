@@ -279,7 +279,7 @@ lisy_api_print_hw_info(void) {
     for (i = 0; i <= 8; i++) {
         for (j = 1; j <= 8; j++) {
             n = j + i * 8;
-            fprintf(stderr, "%d ", my_switch_status[i]);
+            fprintf(stderr, "%d ", my_switch_status[n]); //H-26: was [i], should be [n]
         }
         fprintf(stderr, "\n");
     } //i

@@ -241,11 +241,13 @@ void
 lisy_get_sw_version(unsigned char* sw_main, unsigned char* sw_sub, unsigned char* commit) {
 
     char gitversion[40] = LISYVERSION;
+    char* p;
 
     //gitversion has format:  "5.20-1-g6f15813"
-    *sw_main = atoi(strtok(gitversion, "."));
-    *sw_sub = atoi(strtok(NULL, "-"));
-    *commit = atoi(strtok(NULL, "-"));
+    //H-20: strtok can return NULL if format is unexpected
+    p = strtok(gitversion, "."); *sw_main = p ? atoi(p) : 0;
+    p = strtok(NULL, "-");       *sw_sub   = p ? atoi(p) : 0;
+    p = strtok(NULL, "-");       *commit   = p ? atoi(p) : 0;
 }
 
 //this give back lisy_time_to_quit to cpuexec
