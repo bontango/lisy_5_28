@@ -703,10 +703,6 @@ lisy35_switch_update(void) {
 	}
      }
 
-    //running on Starship? switchnumber has to be increased
-    if ((lisy_hardware_revision == 200) & (ret != 80))
-        lisy_home_ss_event_handler(LISY_HOME_SS_EVENT_SWITCH, ret + 1, action, 0);
-
     //ignore credit switch if we running on Starship
     //and 2canplay lamp is ON
     if ((ret == 5) & (action == 1)) {
@@ -721,6 +717,7 @@ lisy35_switch_update(void) {
 
     //NOTE: system has has 6*8==40 switches in maximum, counting 1...48; ...
     //we use 'internal strobe 6' to handle special switches in the same way ( TEST=49,S33=50 )
+    //K-15: register switch in PinMAME BEFORE calling event handler (which may block on sound)
     if (ret < 64) //ret is switchnumber, (limit was 80, now 64 to prevent overflow)
     {
 
@@ -742,7 +739,7 @@ lisy35_switch_update(void) {
 	  }
 	//RTH Todo change internal lisy handling from matrix to switch number
 
-        //set the switch
+        //set the switch immediately so PinMAME sees it before any blocking sound handler
         core_setSw(ret+1, action);
 
         if (ls80dbg.bitv.switches) {
@@ -750,7 +747,11 @@ lisy35_switch_update(void) {
             lisy80_debug(debugbuf);
 		}
 
-    } //if ret < 80 => update internal matrix
+    } //if ret < 64 => update internal matrix
+
+    //running on Starship? call sound/event handler AFTER core_setSw (handler may block on sound)
+    if ((lisy_hardware_revision == 200) & (ret != 80))
+        lisy_home_ss_event_handler(LISY_HOME_SS_EVENT_SWITCH, ret + 1, action, 0);
 
     //do we need a 'special' routine to handle that switch?
     //system35 Test switch is separate but mapped to strobe:6 ret:7
