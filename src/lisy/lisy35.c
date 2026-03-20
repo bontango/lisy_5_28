@@ -117,10 +117,10 @@ lisy35_ss_init(void) {
         //try to read welcome message from file
         if (lisy_file_get_welcome_msg(message) >= 0) {
             if (ls80dbg.bitv.basic) {
-                snprintf(debugbuf, sizeof(debugbuf), "Info: welcome Message is: %s", message); //H-01
+                sprintf(debugbuf, "Info: welcome Message is: %s", message);
                 lisy80_debug(debugbuf);
             }
-            snprintf(debugbuf, sizeof(debugbuf), "/bin/echo \"%s\" | /usr/bin/festival --tts", message); //H-01
+            sprintf(debugbuf, "/bin/echo \"%s\" | /usr/bin/festival --tts", message);
             system(debugbuf);
         }
     }
@@ -256,10 +256,10 @@ lisy35_init(void) {
         //try to read welcome message from file
         if (lisy_file_get_welcome_msg(message) >= 0) {
             if (ls80dbg.bitv.basic) {
-                snprintf(debugbuf, sizeof(debugbuf), "Info: welcome Message is: %s", message); //H-01
+                sprintf(debugbuf, "Info: welcome Message is: %s", message);
                 lisy80_debug(debugbuf);
             }
-            snprintf(debugbuf, sizeof(debugbuf), "/bin/echo \"%s\" | /usr/bin/festival --tts", message); //H-01
+            sprintf(debugbuf, "/bin/echo \"%s\" | /usr/bin/festival --tts", message);
             system(debugbuf);
         }
     }
@@ -687,8 +687,6 @@ lisy35_switch_update(void) {
             //we start internally with 0, so substract one
             --ret;
         }
-    }
-
     //lisy freeplay with simulat coin?
     if(( simulate_coin_flag ) & (ret == 80)){
 	if ( simulated_coin_done ) {
@@ -702,6 +700,11 @@ lisy35_switch_update(void) {
 	    simulated_coin_done = 1;
 	}
      }
+    }
+
+    //running on Starship? switchnumber has to be increased
+    if ((lisy_hardware_revision == 200) & (ret != 80))
+        lisy_home_ss_event_handler(LISY_HOME_SS_EVENT_SWITCH, ret + 1, action, 0);
 
     //ignore credit switch if we running on Starship
     //and 2canplay lamp is ON
@@ -717,8 +720,7 @@ lisy35_switch_update(void) {
 
     //NOTE: system has has 6*8==40 switches in maximum, counting 1...48; ...
     //we use 'internal strobe 6' to handle special switches in the same way ( TEST=49,S33=50 )
-    //K-15: register switch in PinMAME BEFORE calling event handler (which may block on sound)
-    if (ret < 64) //ret is switchnumber, (limit was 80, now 64 to prevent overflow)
+    if (ret < 80) //ret is switchnumber
     {
 
         //calculate strobe & return
@@ -739,7 +741,7 @@ lisy35_switch_update(void) {
 	  }
 	//RTH Todo change internal lisy handling from matrix to switch number
 
-        //set the switch immediately so PinMAME sees it before any blocking sound handler
+        //set the switch
         core_setSw(ret+1, action);
 
         if (ls80dbg.bitv.switches) {
@@ -747,11 +749,7 @@ lisy35_switch_update(void) {
             lisy80_debug(debugbuf);
 		}
 
-    } //if ret < 64 => update internal matrix
-
-    //running on Starship? call sound/event handler AFTER core_setSw (handler may block on sound)
-    if ((lisy_hardware_revision == 200) & (ret != 80))
-        lisy_home_ss_event_handler(LISY_HOME_SS_EVENT_SWITCH, ret + 1, action, 0);
+    } //if ret < 80 => update internal matrix
 
     //do we need a 'special' routine to handle that switch?
     //system35 Test switch is separate but mapped to strobe:6 ret:7
@@ -883,8 +881,6 @@ lisy35_lamp_handler(int blanking, int board, int input, int inhibit) {
         if (board
             == 0) //main board is a AS-2518-23 60 lamps or a AS-2518-147 Lamp Solenoid Combo Goldball and Grandslam
         {
-            if (input >= 15) return; //H-10: input+45 would exceed lamp[60]
-
             if (lisy35_game.aux_lamp_variant == AS_2518_147_LAMP_COMBO) {
                 //we use 'upper half' of main board, as Combo Board uses 30 lamps with PB2 & PB3 decoded
                 //is it U3 ?
@@ -935,7 +931,6 @@ lisy35_lamp_handler(int blanking, int board, int input, int inhibit) {
                 case AS_2518_147_LAMP_COMBO:
                     //sanity check
                     if (ls80dbg.bitv.basic) {
-                        index = -1; //H-24: initialize before conditional assignments
                         //is it U3 ?
                         if (inhibit & 0x04) {
                             index = input + 30;

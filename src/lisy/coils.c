@@ -337,8 +337,6 @@ coil_test(void) {
 void
 lisyH_special_coil_set(int coil, int action) {
 
-    if (coil < 0 || coil >= 20) return; //H-12: bounds check for lisy_home_ss_special_coil_map[20]
-
     if (lisy_home_ss_special_coil_map[coil].mapped_to_coil != 0) {
         if (ls80dbg.bitv.coils) {
             sprintf(debugbuf, "set special solenoid: %d(org:%d) to %d",
@@ -438,12 +436,9 @@ lisy35_coil_set(int coil, int action) {
 void
 coil_set_str(char* str, int action) {
     int coil;
-    char* tok;
 
     strtok(str, ",");
-    tok = strtok(NULL, ","); //H-19: strtok can return NULL
-    if (tok == NULL) return;
-    coil = atoi(tok);
+    coil = atoi(strtok(NULL, ","));
     lisy80_coil_set(coil, action);
 }
 
@@ -1135,8 +1130,6 @@ lisyh_coil_set(char* tag, int coil, int action) {
 //6 lines with 48 LEDs each
 void
 lisyh_led_set(int led, int line, int action) {
-
-    if (line >= 7 || led < 1 || led > 48) return; //H-11: bounds check for led_rgbw_color[7][48]
 
     //do we have already the right selection?
     if ((lisyh_solboard_selected == 1) || (lisyh_ledboard_line_selected != line)) {

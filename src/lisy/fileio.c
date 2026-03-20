@@ -316,17 +316,13 @@ lisy80_file_get_onedip(int dip_nr, char* dip_comment, char* dip_setting_filename
             //first field is the number of the dip
             no = atoi(strtok(line, ";"));
             //second field is value ON or OFF
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 value[no - 1] = 1;
             else
                 value[no - 1] = 0;
             //third field is comment
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              strcpy(comment[no - 1], _tok); }
+            strcpy(comment[no - 1], strtok(NULL, ";"));
         } while ((line != NULL) && (no != 32)); //make some basic reading checks
 
         //any error?
@@ -412,17 +408,13 @@ lisy1_file_get_onedip(int dip_nr, char* dip_comment, char* dip_setting_filename,
             //first field is the number of the dip
             no = atoi(strtok(line, ";"));
             //second field is value ON or OFF
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 value[no - 1] = 1;
             else
                 value[no - 1] = 0;
             //third field is comment
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              strcpy(comment[no - 1], _tok); }
+            strcpy(comment[no - 1], strtok(NULL, ";"));
         } while ((line != NULL) && (no != 24)); //make some basic reading checks
 
         //any error?
@@ -521,9 +513,7 @@ lisy35_file_get_mpudips(int switch_nr, int debug, char* dip_setting_filename) {
             } //skip first line (Header)
             //interpret the line
             dip_nr = atoi(strtok(line, ";"));
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 dipvalue = 1;
             else
@@ -648,9 +638,7 @@ lisy80_file_get_mpudips(int switch_nr, int debug, char* dip_setting_filename) {
             } //skip first line (Header)
             //interpret the line
             dip_nr = atoi(strtok(line, ";"));
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 dipvalue = 1;
             else
@@ -771,9 +759,7 @@ lisy1_file_get_mpudips(int switch_nr, int debug, char* dip_setting_filename) {
             } //skip first line (Header)
             //interpret the line
             dip_nr = atoi(strtok(line, ";"));
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 dipvalue = 1;
             else
@@ -1869,9 +1855,7 @@ lisy200_file_get_mpudips(int switch_nr, int debug, char* dip_setting_filename) {
             } //skip first line (Header)
             //interpret the line
             dip_nr = atoi(strtok(line, ";"));
-            { char *_tok = strtok(NULL, ";"); //H-21: guard NULL return
-              if (_tok == NULL) { fclose(fstream); return -1; }
-              on_or_off = strdup(_tok); }
+            on_or_off = strdup(strtok(NULL, ";"));
             if (strcmp(on_or_off, "ON") == 0)
                 dipvalue = 1;
             else

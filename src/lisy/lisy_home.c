@@ -163,7 +163,6 @@ lisy_home_coil_event(int coil, int action) {
     }
 
     //now do the setting
-    if (real_coil == 0) return; //H-23: prevent underflow to -1/255 in 6-bit field
     --real_coil; //we have only 6 bit, so we start at zero for coil 1
 
     // build control byte
@@ -200,8 +199,6 @@ lisy_home_ss_lamp_set_colorcode(int lamp, unsigned char red, unsigned char green
                                 unsigned char white) {
     int i;
 
-    if (lamp < 0 || lamp >= 60) return; //H-14: bounds check for lisy_home_ss_lamp_map[60]
-
     //how many mappings?
     for (i = 0; i < lisy_home_ss_lamp_map[lamp].no_of_maps; i++) {
         if (lisy_home_ss_lamp_map[lamp].mapped_to_line[i] == 7) //coil mapping
@@ -217,8 +214,6 @@ lisy_home_ss_lamp_set_colorcode(int lamp, unsigned char red, unsigned char green
 void
 lisy_home_ss_lamp_set(int lamp, int action) {
     int i;
-
-    if (lamp < 0 || lamp >= 60) return; //H-14: bounds check for lisy_home_ss_lamp_map[60]
 
     //debug?
     if (ls80dbg.bitv.lamps) {
@@ -258,8 +253,6 @@ lisy_home_ss_lamp_set(int lamp, int action) {
 void
 lisy_home_ss_special_lamp_set(int lamp, int action) {
     int i;
-
-    if (lamp < 0 || lamp >= 24) return; //H-14: bounds check for lisy_home_ss_special_lamp_map[24]
 
     //debug?
     if (ls80dbg.bitv.lamps) {
@@ -351,12 +344,12 @@ lisy_home_ss_sound_event(unsigned char sound) {
     if (lisy_home_starship_sound == LISY_HOME_SS_SOUND_ORG) {
         //RTH todo:check
         lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[0].mapped_to_coil, 1);
-        //logisches AND (&&) ersetzt durch &
-        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[1].mapped_to_coil, sound & 1);
-        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[2].mapped_to_coil, sound & 2);
-        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[3].mapped_to_coil, sound & 4);
-        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[4].mapped_to_coil, sound & 8);
-        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[5].mapped_to_coil, sound & 16);
+
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[1].mapped_to_coil, sound && 1);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[2].mapped_to_coil, sound && 2);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[3].mapped_to_coil, sound && 4);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[4].mapped_to_coil, sound && 8);
+        lisyh_coil_set("lisy_home_ss_sound_event",lisy_home_ss_sound_map[5].mapped_to_coil, sound && 16);
     }
 }
 
@@ -613,14 +606,12 @@ lisy_home_ss_switch_event(int switch_no, int action) {
             //wait for sound finished?
             if (lisy35_sound_stru[switch_no].wait != 0) {
                 while (Mix_Playing(switch_no) != 0)
-                    usleep(1000); //K-13: avoid busy-wait in VBlank handler
+                    ;
             }
 
             //delay after sound start?
             if (lisy35_sound_stru[switch_no].delay != 0) {
-                unsigned int d = lisy35_sound_stru[switch_no].delay;
-                if (d > 5) d = 5; //K-14: limit blocking sleep in VBlank handler
-                sleep(d);
+                sleep(lisy35_sound_stru[switch_no].delay);
             }
         }
     }

@@ -1,1 +1,1 @@
-#define LISYVERSION "5.28-97-02"
+#define LISYVERSION "5.28-97-03"

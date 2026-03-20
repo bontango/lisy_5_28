@@ -275,10 +275,7 @@ lisy80_shutdown(void) {
     //calculate how many seconds passed
     seconds_passed = now.tv_sec - lisy_start_t.tv_sec;
     //and calculate how many tickles per second we had
-    if (seconds_passed > 0) //H-25: guard division by zero
-        tickles_per_second = no_of_tickles / seconds_passed;
-    else
-        tickles_per_second = 0;
+    tickles_per_second = no_of_tickles / seconds_passed;
 
     fprintf(stderr, "LISY80 graceful shutdown initiated\n");
     fprintf(stderr, "run %ld seconds in total\n", seconds_passed);

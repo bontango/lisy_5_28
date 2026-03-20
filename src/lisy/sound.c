@@ -351,7 +351,7 @@ lisy35_play_wav(int sound_no) {
         // if yes, check if a sound loop is running and stop it
         if (lisy35_sound_stru[sound_no].option == LISY35_SOUND_OPTION_STOP_LOOP) {
             //yes, check running state for all loop sounds and cancel them if running
-            for (int i = 1; i <= 255; i++) {
+            for (int i = 1; i <= 257; i++) {
                 if (Mix_Playing(i) != 0 && lisy35_sound_stru[i].soundnumber != 0
                     && lisy35_sound_stru[i].option == LISY35_SOUND_OPTION_LOOP) {
                     if (ls80dbg.bitv.sound)
@@ -364,7 +364,7 @@ lisy35_play_wav(int sound_no) {
         // is this sound a speech sound ?
         // we don't want speech sounds to go over other speech sounds, so stop any other ongoing speech sound
         if (lisy35_sound_stru[sound_no].option == LISY35_SOUND_OPTION_SPEECH) {
-            for (int i = 1; i <= 255; i++) {
+            for (int i = 1; i <= 257; i++) {
                 if (Mix_Playing(i) != 0 && lisy35_sound_stru[i].soundnumber != 0
                     && lisy35_sound_stru[i].option == LISY35_SOUND_OPTION_SPEECH) {
                     Mix_HaltChannel(i);
